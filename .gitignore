@@ -5,3 +5,28 @@ __pycache__/
 .playwright-mcp/
 vault.json
 *.pem
+
+# Cofre de conexões (padrão: ~/.config/app-bucket-oci/vault.json;
+# BUCKET_OCI_VAULT pode apontar para dentro do projeto)
+vault*.json*
+vault*.tmp
+*.vault
+.config/
+
+# Credenciais do OCI CLI e chaves de API
+.oci/
+/config
+/config.*
+*.pem.*
+*.key
+*.p8
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+
+# Variáveis de ambiente e arquivos temporários do app
+.env
+.env.*
+!.env.example
+app-bucket-oci-*/
