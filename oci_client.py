@@ -8,6 +8,7 @@ import oci
 from oci.object_storage import ObjectStorageClient, UploadManager
 from oci.object_storage.models import CreateBucketDetails, RenameObjectDetails
 
+from i18n import t
 from vault import Connection
 
 
@@ -25,17 +26,16 @@ class Entry:
 def friendly_error(exc: Exception) -> str:
     if isinstance(exc, oci.exceptions.ServiceError):
         if exc.status == 404 and exc.code in ("NotAuthorizedOrNotFound", "BucketNotFound"):
-            return ("Não encontrado ou sem permissão (404 NotAuthorizedOrNotFound). "
-                    "Verifique a policy do usuário para esta operação.")
+            return t("Not found or not authorized (404 NotAuthorizedOrNotFound). Check the user's policy for this operation.")
         if exc.status == 401:
-            return "Falha de autenticação (401): confira user OCID, fingerprint e chave privada."
+            return t("Authentication failed (401): check the user OCID, fingerprint and private key.")
         if exc.status == 412:
-            return "O objeto foi alterado por outra pessoa desde que você o abriu (412). Recarregue e tente de novo."
+            return t("The object was changed by someone else since you opened it (412). Reload and try again.")
         return f"{exc.status} {exc.code}: {exc.message}"
     if isinstance(exc, (oci.exceptions.InvalidPrivateKey, oci.exceptions.MissingPrivateKeyPassphrase)):
-        return f"Chave privada inválida: {exc}"
+        return t("Invalid private key: {error}", error=exc)
     if isinstance(exc, oci.exceptions.InvalidConfig):
-        return f"Configuração inválida: {exc}"
+        return t("Invalid configuration: {error}", error=exc)
     return f"{type(exc).__name__}: {exc}"
 
 
@@ -76,10 +76,10 @@ class BucketClient:
         self.client.create_bucket(self.namespace, CreateBucketDetails(name=name, compartment_id=cid))
 
     def test(self, bucket: str | None = None) -> str:
-        msg = f"Autenticado. Namespace: {self.namespace}."
+        msg = t("Authenticated. Namespace: {namespace}.", namespace=self.namespace)
         if bucket:
             self.client.list_objects(self.namespace, bucket, limit=1)
-            msg += f" Bucket '{bucket}' acessível."
+            msg += " " + t("Bucket '{bucket}' is accessible.", bucket=bucket)
         return msg
 
     # ---------- objetos ----------

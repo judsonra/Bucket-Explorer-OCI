@@ -16,6 +16,8 @@ from pathlib import Path
 from cryptography.fernet import Fernet, InvalidToken
 from cryptography.hazmat.primitives.kdf.scrypt import Scrypt
 
+from i18n import t
+
 DEFAULT_PATH = Path(os.environ.get(
     "BUCKET_OCI_VAULT", Path.home() / ".config" / "app-bucket-oci" / "vault.json"))
 
@@ -75,9 +77,9 @@ class Vault:
     # ---------- abrir / criar ----------
     def create(self, password: str) -> None:
         if self.exists:
-            raise VaultError("O cofre já existe.")
+            raise VaultError(t("The vault already exists."))
         if len(password) < 8:
-            raise VaultError("A senha mestra precisa ter pelo menos 8 caracteres.")
+            raise VaultError(t("The master password must be at least 8 characters long."))
         self._salt = os.urandom(16)
         self._fernet = self._derive(password, self._salt)
         self.connections = {}
@@ -90,7 +92,7 @@ class Vault:
         try:
             data = json.loads(fernet.decrypt(raw["data"].encode()))
         except InvalidToken as exc:
-            raise VaultError("Senha mestra incorreta.") from exc
+            raise VaultError(t("Incorrect master password.")) from exc
         self._salt, self._fernet = salt, fernet
         self.connections = {c["id"]: Connection(**c) for c in data.get("connections", [])}
 
@@ -100,7 +102,7 @@ class Vault:
 
     def change_password(self, old: str, new: str) -> None:
         if len(new) < 8:
-            raise VaultError("A nova senha precisa ter pelo menos 8 caracteres.")
+            raise VaultError(t("The new password must be at least 8 characters long."))
         Vault(self.path).unlock(old)  # valida a senha antiga
         self._salt = os.urandom(16)
         self._fernet = self._derive(new, self._salt)
@@ -109,7 +111,7 @@ class Vault:
     # ---------- persistência ----------
     def save(self) -> None:
         if not self.unlocked:
-            raise VaultError("Cofre bloqueado.")
+            raise VaultError(t("The vault is locked."))
         payload = json.dumps({"connections": [asdict(c) for c in self.connections.values()]})
         doc = {
             "version": 1,
@@ -128,7 +130,7 @@ class Vault:
     # ---------- CRUD ----------
     def upsert(self, conn: Connection) -> None:
         if any(c.name == conn.name and c.id != conn.id for c in self.connections.values()):
-            raise VaultError(f"Já existe uma conexão chamada '{conn.name}'.")
+            raise VaultError(t("A connection named '{name}' already exists.", name=conn.name))
         self.connections[conn.id] = conn
         self.save()
 

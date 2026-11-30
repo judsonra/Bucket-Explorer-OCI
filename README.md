@@ -1,40 +1,42 @@
 # Bucket OCI
 
-Administrador gráfico para buckets do OCI Object Storage, com gerenciador de credenciais.
+**English** | [Português (Brasil)](README.pt-BR.md)
 
-## Finalidade
+Graphical manager for OCI Object Storage buckets, with a credential manager.
 
-Gerenciar arquivos em buckets do **Oracle Cloud Infrastructure (OCI) Object Storage** por uma interface web local, sem precisar do console da Oracle nem da linha de comando (`oci os object ...`).
+## Purpose
 
-## Objetivo
+Manage files in **Oracle Cloud Infrastructure (OCI) Object Storage** buckets through a local web interface, without the Oracle console or the command line (`oci os object ...`).
 
-- Navegar, enviar, baixar, editar, renomear e apagar objetos de forma simples e segura.
-- Trabalhar com várias contas/tenancies e alternar entre elas.
-- Guardar as credenciais (incluindo a chave privada da API) num **cofre local criptografado**, protegido por uma senha mestra, em vez de arquivos `.pem` e `~/.oci/config` em texto puro.
-- Evitar perda de dados: confirmação antes de apagar, opção de não sobrescrever no upload e proteção contra edição concorrente (ETag).
+## Goals
 
-O app roda só na sua máquina (escuta em `127.0.0.1`), feito em Python com [NiceGUI](https://nicegui.io) e o [SDK oficial da OCI](https://docs.oracle.com/iaas/tools/python/latest/).
+- Browse, upload, download, edit, rename and delete objects simply and safely.
+- Work with several accounts/tenancies and switch between them.
+- Keep credentials (including the API private key) in an **encrypted local vault**, protected by a master password, instead of plain-text `.pem` files and `~/.oci/config`.
+- Prevent data loss: confirmation before deleting, the option not to overwrite on upload, and protection against concurrent edits (ETag).
 
-## Pré-requisitos
+The app runs only on your machine (it listens on `127.0.0.1`) and is built in Python with [NiceGUI](https://nicegui.io) and the [official OCI SDK](https://docs.oracle.com/iaas/tools/python/latest/).
 
-- Linux ou macOS com **Python 3** e o módulo `venv` (testado com Python 3.10). No Debian/Ubuntu: `sudo apt install python3-venv`.
-- Acesso à internet para instalar as dependências na primeira execução e para falar com a OCI.
-- Uma **chave de API** de um usuário OCI: user OCID, tenancy OCID, região, fingerprint e a chave privada `.pem` (Console OCI → *Perfil* → *Chaves de API*). Se você já usa o OCI CLI, dá para importar do `~/.oci/config`.
-- Policies IAM que deem ao usuário acesso aos buckets (veja [Permissões necessárias](#permissões-necessárias-policy-iam)).
+## Prerequisites
 
-## Como rodar
+- Linux or macOS with **Python 3** and the `venv` module (tested with Python 3.10). On Debian/Ubuntu: `sudo apt install python3-venv`.
+- Internet access to install the dependencies on the first run and to talk to OCI.
+- An **API key** for an OCI user: user OCID, tenancy OCID, region, fingerprint and the `.pem` private key (OCI Console → *Profile* → *API Keys*). If you already use the OCI CLI, you can import from `~/.oci/config`.
+- IAM policies that give the user access to the buckets (see [Required permissions](#required-permissions-iam-policy)).
+
+## How to run
 
 ```bash
 cd app-bucket-oci
-chmod +x run.sh   # só na primeira vez, se necessário
+chmod +x run.sh   # first time only, if needed
 ./run.sh
 ```
 
-Na primeira execução o `run.sh` cria o ambiente virtual `.venv` e instala as dependências de `requirements.txt` (`nicegui`, `oci`, `cryptography`). Nas próximas, só inicia o app.
+On the first run, `run.sh` creates the `.venv` virtual environment and installs the dependencies from `requirements.txt` (`nicegui`, `oci`, `cryptography`). After that, it just starts the app.
 
-Abre o navegador em http://127.0.0.1:8085. No primeiro acesso, defina a **senha mestra** do cofre. Para encerrar, tecle `Ctrl+C` no terminal.
+It opens the browser at http://127.0.0.1:8085. On first access, set the vault's **master password**. To stop, press `Ctrl+C` in the terminal.
 
-Sem o script, o equivalente manual é:
+Without the script, the manual equivalent is:
 
 ```bash
 python3 -m venv .venv
@@ -42,72 +44,84 @@ python3 -m venv .venv
 .venv/bin/python app.py
 ```
 
-Exemplo com outra porta e sem abrir o navegador:
+Example with another port and without opening the browser:
 
 ```bash
 BUCKET_OCI_PORT=9000 BUCKET_OCI_NOBROWSER=1 ./run.sh
 ```
 
-Variáveis de ambiente opcionais:
+Optional environment variables:
 
-| Variável | Padrão | Para quê |
+| Variable | Default | Purpose |
 |---|---|---|
-| `BUCKET_OCI_PORT` | `8085` | porta HTTP |
-| `BUCKET_OCI_HOST` | `127.0.0.1` | só aceita conexões locais (não mude sem motivo) |
-| `BUCKET_OCI_NATIVE` | — | `1` abre numa janela nativa (requer `pip install pywebview`) |
-| `BUCKET_OCI_NOBROWSER` | — | `1` não abre o navegador sozinho |
-| `BUCKET_OCI_VAULT` | `~/.config/app-bucket-oci/vault.json` | caminho do cofre |
+| `BUCKET_OCI_PORT` | `8085` | HTTP port |
+| `BUCKET_OCI_HOST` | `127.0.0.1` | accepts local connections only (do not change without a reason) |
+| `BUCKET_OCI_NATIVE` | — | `1` opens a native window (requires `pip install pywebview`) |
+| `BUCKET_OCI_NOBROWSER` | — | `1` does not open the browser automatically |
+| `BUCKET_OCI_VAULT` | `~/.config/app-bucket-oci/vault.json` | vault path |
 
-## Primeiro uso, passo a passo
+## First use, step by step
 
-1. Rode `./run.sh` e abra http://127.0.0.1:8085.
-2. Crie a **senha mestra** (ela protege o cofre e não pode ser recuperada).
-3. Clique no **ícone de chave** e cadastre uma conexão, ou use **Importar do ~/.oci/config**.
-4. Clique em **Testar** para validar a credencial.
-5. Escolha a conexão e o bucket na barra superior e navegue pelos objetos.
-6. Ao terminar, clique no **cadeado** para bloquear o cofre.
+1. Run `./run.sh` and open http://127.0.0.1:8085.
+2. Create the **master password** (it protects the vault and cannot be recovered).
+3. Click the **key icon** and register a connection, or use **Import from ~/.oci/config**.
+4. Click **Test** to validate the credential.
+5. Choose the connection and the bucket in the top bar and browse the objects.
+6. When finished, click the **padlock** to lock the vault.
 
-## Gerenciador de credenciais (ícone de chave)
+## Credential manager (key icon)
 
-- Cadastre quantas conexões quiser: user OCID, tenancy, região, fingerprint, chave privada (colar ou carregar o `.pem`), passphrase, namespace, compartment e bucket padrão.
-- **Calcular fingerprint** lê a chave e preenche o fingerprint.
-- **Testar** autentica e, se houver bucket padrão, confere o acesso a ele.
-- **Importar do ~/.oci/config** traz todos os perfis do OCI CLI.
-- O cofre é um único arquivo criptografado (Fernet/AES + HMAC, chave derivada da senha mestra com scrypt), com permissão `600`. A chave privada é copiada para dentro do cofre; o app não depende mais do arquivo `.pem` original.
-- O cadeado no topo bloqueia o cofre. Não existe recuperação da senha mestra: se esquecer, apague o `vault.json` e recadastre as conexões.
+- Register as many connections as you like: user OCID, tenancy, region, fingerprint, private key (paste it or load the `.pem`), passphrase, namespace, compartment and default bucket.
+- **Calculate fingerprint** reads the key and fills in the fingerprint.
+- **Test** authenticates and, if there is a default bucket, checks access to it.
+- **Import from ~/.oci/config** brings in all OCI CLI profiles.
+- The vault is a single encrypted file (Fernet/AES + HMAC, key derived from the master password with scrypt), with `600` permissions. The private key is copied into the vault; the app no longer depends on the original `.pem` file.
+- The padlock at the top locks the vault. The master password cannot be recovered: if you forget it, delete `vault.json` and register the connections again.
 
-Listagem de buckets: sem **Compartment OCID** na conexão, o app usa o OCI Resource Search e mostra todos os buckets que a credencial enxerga, em qualquer compartment. Com o compartment preenchido, lista só os buckets dele. Também dá para digitar o nome de um bucket no seletor e teclar Enter.
+Bucket listing: without a **Compartment OCID** in the connection, the app uses OCI Resource Search and shows every bucket the credential can see, in any compartment. With the compartment filled in, it lists only that compartment's buckets. You can also type a bucket name in the selector and press Enter.
 
-## Operações
+## Language and theme
 
-- Navegar por pastas (prefixos), com migalhas e filtro.
-- **Enviar arquivos**: arraste e solte, vários de uma vez, upload multipart para arquivos grandes. Se o objeto já existir: perguntar, sobrescrever ou pular.
-- **Baixar**, **ver detalhes** (cabeçalhos/metadados).
-- **Editar** objetos de texto (UTF-8 até 5 MB) num editor com realce de sintaxe. Ao salvar, usa `If-Match` com o ETag: se alguém alterou o objeto nesse meio-tempo, o app recusa em vez de sobrescrever.
-- **Novo texto**, **Nova pasta**, **Renomear/mover**.
-- **Apagar** um objeto, vários selecionados ou uma pasta inteira (mostra a lista e pede confirmação).
-- **Criar bucket** (ícone ao lado do seletor de bucket).
+- The **translate icon** switches the interface between English (default) and Brazilian Portuguese.
+- The **sun/moon icon** switches between the light and dark themes.
+- Both preferences are stored in `.nicegui/`, inside the project folder.
 
-Erros de permissão aparecem como mensagem clara (o OCI responde `404 NotAuthorizedOrNotFound` quando falta policy).
+To add a language, create `locales/<code>.json` based on `locales/pt-BR.json` and add the code to `LANGUAGES` in `i18n.py`. The code must be a language supported by NiceGUI/Quasar (for example, `es`).
 
-## Permissões necessárias (policy IAM)
+## Operations
 
-| Operação | Permissão |
+- Browse folders (prefixes), with breadcrumbs and a filter.
+- **Upload files**: drag and drop, several at once, multipart upload for large files. If the object already exists: ask, overwrite or skip.
+- **Download**, **view details** (headers/metadata).
+- **Edit** text objects (UTF-8 up to 5 MB) in an editor with syntax highlighting. Saving uses `If-Match` with the ETag: if someone changed the object in the meantime, the app refuses instead of overwriting.
+- **New text**, **New folder**, **Rename/move**.
+- **Delete** one object, several selected ones or an entire folder (shows the list and asks for confirmation).
+- **Create bucket** (icon next to the bucket selector).
+
+Permission errors appear as a clear message (OCI responds with `404 NotAuthorizedOrNotFound` when a policy is missing).
+
+## Required permissions (IAM policy)
+
+| Operation | Permission |
 |---|---|
-| listar | `OBJECT_INSPECT` |
-| baixar / editar (ler) | `OBJECT_READ` |
-| enviar / criar / editar (gravar) | `OBJECT_CREATE`, `OBJECT_OVERWRITE` |
-| renomear | `OBJECT_OVERWRITE` (+ `OBJECT_READ`) |
-| apagar | `OBJECT_DELETE` |
-| listar buckets | `BUCKET_INSPECT` no compartment |
-| criar bucket | `BUCKET_CREATE` |
+| list | `OBJECT_INSPECT` |
+| download / edit (read) | `OBJECT_READ` |
+| upload / create / edit (write) | `OBJECT_CREATE`, `OBJECT_OVERWRITE` |
+| rename | `OBJECT_OVERWRITE` (+ `OBJECT_READ`) |
+| delete | `OBJECT_DELETE` |
+| list buckets | `BUCKET_INSPECT` in the compartment |
+| create bucket | `BUCKET_CREATE` |
 
-## Estrutura do projeto
+## Project structure
 
-| Arquivo | Conteúdo |
+| File | Contents |
 |---|---|
-| `run.sh` | Cria o `.venv` na primeira vez, instala as dependências e inicia o app |
-| `app.py` | Interface web (NiceGUI): tela de bloqueio, gerenciador de conexões, navegador de objetos |
-| `oci_client.py` | Operações no Object Storage via SDK da OCI e mensagens de erro amigáveis |
-| `vault.py` | Cofre criptografado de conexões e importação do `~/.oci/config` |
-| `requirements.txt` | Dependências Python |
+| `run.sh` | Creates `.venv` on the first run, installs the dependencies and starts the app |
+| `app.py` | Web interface (NiceGUI): lock screen, connection manager, object browser |
+| `oci_client.py` | Object Storage operations through the OCI SDK and friendly error messages |
+| `vault.py` | Encrypted connection vault and `~/.oci/config` import |
+| `i18n.py` | Language selection and translation of interface text |
+| `locales/` | Translation catalogs (English lives in the code itself) |
+| `requirements.txt` | Python dependencies |
+| `.claude/skills/sync-readme/` | Claude Code skill that keeps the READMEs in sync |
+| `.claude/settings.json`, `.claude/hooks/` | Hook that reminds Claude to sync after a README edit |
