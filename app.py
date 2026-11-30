@@ -1,4 +1,4 @@
-"""Bucket OCI - administrador gráfico de buckets do OCI Object Storage."""
+"""Bucket Explorer OCI - administrador gráfico de buckets do OCI Object Storage."""
 from __future__ import annotations
 
 import atexit
@@ -187,7 +187,7 @@ def lock_screen(theme: ui.dark_mode) -> None:
         language_button()
         theme_button(theme)
     with ui.card().classes("absolute-center w-[420px]"):
-        ui.label("Bucket OCI").classes("text-2xl font-bold")
+        ui.label("Bucket Explorer OCI").classes("text-2xl font-bold")
         if creating:
             ui.label(t("First run: set the master password that protects the connection vault.")) \
                 .classes("text-sm text-gray-500")
@@ -805,7 +805,7 @@ def root() -> None:
         return
     with ui.header().classes("items-center gap-4 py-2"):
         ui.icon("cloud_circle").classes("text-3xl")
-        ui.label("Bucket OCI").classes("text-xl font-bold")
+        ui.label("Bucket Explorer OCI").classes("text-xl font-bold")
         ui.space()
         toolbar()
         ui.button(icon="key", on_click=connection_manager).props("flat round color=white") \
@@ -819,7 +819,7 @@ def root() -> None:
 
 @ui.page("/")
 def index() -> None:
-    ui.page_title("Bucket OCI")
+    ui.page_title("Bucket Explorer OCI")
     root()
 
 
@@ -828,7 +828,7 @@ if __name__ in {"__main__", "__mp_main__"}:
         host=os.environ.get("BUCKET_OCI_HOST", "127.0.0.1"),
         port=int(os.environ.get("BUCKET_OCI_PORT", "8085")),
         native=os.environ.get("BUCKET_OCI_NATIVE") == "1",
-        title="Bucket OCI",
+        title="Bucket Explorer OCI",
         reload=False,
         show=os.environ.get("BUCKET_OCI_NOBROWSER") != "1",
     )

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Inicia o Bucket OCI. Na primeira execução cria o ambiente virtual e instala as dependências.
+# Inicia o Bucket Explorer OCI. Na primeira execução cria o ambiente virtual e instala as dependências.
 set -euo pipefail
 cd "$(dirname "$0")"
 if [ ! -x .venv/bin/python ]; then

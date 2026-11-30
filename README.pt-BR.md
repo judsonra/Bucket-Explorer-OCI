@@ -1,4 +1,4 @@
-# Bucket OCI
+# Bucket Explorer OCI
 
 [English](README.md) | **Português (Brasil)**
 
