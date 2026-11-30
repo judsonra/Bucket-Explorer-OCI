@@ -20,6 +20,7 @@ O app roda só na sua máquina (escuta em `127.0.0.1`), feito em Python com [Nic
 ## Pré-requisitos
 
 - Linux ou macOS com **Python 3** e o módulo `venv` (testado com Python 3.10). No Debian/Ubuntu: `sudo apt install python3-venv`.
+- **Git**, para clonar o repositório.
 - Acesso à internet para instalar as dependências na primeira execução e para falar com a OCI.
 - Uma **chave de API** de um usuário OCI: user OCID, tenancy OCID, região, fingerprint e a chave privada `.pem` (Console OCI → *Perfil* → *Chaves de API*). Se você já usa o OCI CLI, dá para importar do `~/.oci/config`.
 - Policies IAM que deem ao usuário acesso aos buckets (veja [Permissões necessárias](#permissões-necessárias-policy-iam)).
@@ -27,7 +28,8 @@ O app roda só na sua máquina (escuta em `127.0.0.1`), feito em Python com [Nic
 ## Como rodar
 
 ```bash
-cd app-bucket-oci
+git clone https://github.com/judsonra/Bucket-Explorer-OCI.git
+cd Bucket-Explorer-OCI
 chmod +x run.sh   # só na primeira vez, se necessário
 ./run.sh
 ```
