@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+*.pyc
+.nicegui/
+.playwright-mcp/
+vault.json
+*.pem

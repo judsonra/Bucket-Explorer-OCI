@@ -1,0 +1,3 @@
+nicegui>=2.24,<3
+oci>=2.190
+cryptography>=42
